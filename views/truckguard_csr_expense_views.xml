@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- CSR Expense List View -->
+    <record id="view_truckguard_csr_expense_list" model="ir.ui.view">
+        <field name="name">truckguard.csr.expense.list</field>
+        <field name="model">truckguard.csr.expense</field>
+        <field name="arch" type="xml">
+            <list string="CSR Expenses">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="driver_id"/>
+                <field name="category"/>
+                <field name="amount" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state == 'paid'"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="approved_by"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- CSR Expense Form View -->
+    <record id="view_truckguard_csr_expense_form" model="ir.ui.view">
+        <field name="name">truckguard.csr.expense.form</field>
+        <field name="model">truckguard.csr.expense</field>
+        <field name="arch" type="xml">
+            <form string="CSR Expense">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state not in ['submitted']"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid"
+                            class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ['rejected']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="date"/>
+                            <field name="driver_id"/>
+                            <field name="category"/>
+                        </group>
+                        <group string="Financial Details">
+                            <field name="amount" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Approval Information" invisible="state == 'draft'">
+                        <group>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approved_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="payment_date" readonly="state != 'paid'"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" placeholder="Enter expense description..."/>
+                    </group>
+                    <group string="Internal Notes">
+                        <field name="notes" nolabel="1" placeholder="Internal notes..."/>
+                    </group>
+                    <group string="Receipts/Documents">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- CSR Expense Search View -->
+    <record id="view_truckguard_csr_expense_search" model="ir.ui.view">
+        <field name="name">truckguard.csr.expense.search</field>
+        <field name="model">truckguard.csr.expense</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="description"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- CSR Expense Action -->
+    <record id="action_truckguard_csr_expense" model="ir.actions.act_window">
+        <field name="name">CSR Expenses</field>
+        <field name="res_model">truckguard.csr.expense</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first CSR expense
+            </p>
+            <p>
+                Track Corporate Social Responsibility expenses and driver-related costs.
+            </p>
+        </field>
+    </record>
+
+</odoo>

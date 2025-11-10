@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- CO2 Report Wizard Form View -->
+    <record id="view_co2_report_wizard_form" model="ir.ui.view">
+        <field name="name">truckguard.co2_report_wizard.form</field>
+        <field name="model">truckguard.co2_report_wizard</field>
+        <field name="arch" type="xml">
+            <form string="CO₂ Emissions Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="vehicle_id"/>
+                        <field name="group_by"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_report" string="Generate PDF Report" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- CO2 Report Wizard Action -->
+    <record id="action_co2_report_wizard" model="ir.actions.act_window">
+        <field name="name">CO₂ Emissions Report</field>
+        <field name="res_model">truckguard.co2_report_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Violation Report Wizard Form View -->
+    <record id="view_violation_report_wizard_form" model="ir.ui.view">
+        <field name="name">truckguard.violation.report.wizard.form</field>
+        <field name="model">truckguard.violation.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Violations Summary Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="driver_id"/>
+                        <field name="vehicle_id"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_generate_report" string="Generate PDF Report" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Violation Report Wizard Action -->
+    <record id="action_violation_report_wizard" model="ir.actions.act_window">
+        <field name="name">Violations Summary Report</field>
+        <field name="res_model">truckguard.violation.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Reports Menu -->
+    <menuitem id="menu_truckguard_reporting"
+              name="Reports"
+              parent="menu_truckguard_root"
+              sequence="80"/>
+
+    <!-- CO2 Report Menu -->
+    <menuitem id="menu_co2_report_wizard"
+              name="CO₂ Emissions Report"
+              parent="menu_truckguard_reporting"
+              action="action_co2_report_wizard"
+              sequence="10"/>
+
+    <!-- Violation Report Menu -->
+    <menuitem id="menu_violation_report_wizard"
+              name="Violations Summary Report"
+              parent="menu_truckguard_reporting"
+              action="action_violation_report_wizard"
+              sequence="20"/>
+</odoo>

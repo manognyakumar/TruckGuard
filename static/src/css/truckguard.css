@@ -1,0 +1,29 @@
+/* TruckGuard Backend Styles */
+
+.o_truckguard_dashboard {
+    padding: 20px;
+}
+
+.o_truckguard_card {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.o_truckguard_stat {
+    text-align: center;
+    padding: 15px;
+}
+
+.o_truckguard_stat_value {
+    font-size: 2em;
+    font-weight: bold;
+    color: #17a2b8;
+}
+
+.o_truckguard_stat_label {
+    font-size: 0.9em;
+    color: #6c757d;
+    margin-top: 5px;
+}

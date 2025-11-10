@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Violation Category: Driver Fines -->
+        <record id="violation_category_driver_fines" model="truckguard.violation.category">
+            <field name="name">Driver Violations</field>
+            <field name="code">DRIVER_FINE</field>
+            <field name="description">Violations related to driver behavior, compliance, and conduct</field>
+            <field name="sequence">10</field>
+            <field name="severity">moderate</field>
+            <field name="fine_amount">500.00</field>
+            <field name="color">3</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Accidents -->
+        <record id="violation_category_accidents" model="truckguard.violation.category">
+            <field name="name">Accident/Incident</field>
+            <field name="code">ACCIDENT</field>
+            <field name="description">Traffic accidents, collisions, and safety incidents involving the vehicle</field>
+            <field name="sequence">20</field>
+            <field name="severity">critical</field>
+            <field name="fine_amount">2000.00</field>
+            <field name="color">1</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Weight Violations -->
+        <record id="violation_category_weight" model="truckguard.violation.category">
+            <field name="name">Weight Violation</field>
+            <field name="code">WEIGHT_VIOL</field>
+            <field name="description">Overweight cargo, exceeding weight limits at checkpoints</field>
+            <field name="sequence">30</field>
+            <field name="severity">severe</field>
+            <field name="fine_amount">1500.00</field>
+            <field name="color">1</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Vehicle Servicing -->
+        <record id="violation_category_servicing" model="truckguard.violation.category">
+            <field name="name">Vehicle Maintenance Issue</field>
+            <field name="code">MAINT_ISSUE</field>
+            <field name="description">Missed service schedules, poor vehicle condition, mechanical issues</field>
+            <field name="sequence">40</field>
+            <field name="severity">major</field>
+            <field name="fine_amount">1000.00</field>
+            <field name="color">8</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Documentation -->
+        <record id="violation_category_documentation" model="truckguard.violation.category">
+            <field name="name">Documentation Non-Compliance</field>
+            <field name="code">DOC_NONCOMPLIANCE</field>
+            <field name="description">Missing permits, expired licenses, incomplete paperwork</field>
+            <field name="sequence">50</field>
+            <field name="severity">major</field>
+            <field name="fine_amount">800.00</field>
+            <field name="color">4</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Safety Equipment -->
+        <record id="violation_category_safety_equipment" model="truckguard.violation.category">
+            <field name="name">Safety Equipment Violation</field>
+            <field name="code">SAFETY_EQUIP</field>
+            <field name="description">Missing or faulty safety equipment, fire extinguishers, warning triangles, etc.</field>
+            <field name="sequence">60</field>
+            <field name="severity">moderate</field>
+            <field name="fine_amount">600.00</field>
+            <field name="color">3</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Route Deviation -->
+        <record id="violation_category_route_deviation" model="truckguard.violation.category">
+            <field name="name">Route Deviation</field>
+            <field name="code">ROUTE_DEV</field>
+            <field name="description">Unauthorized route changes, deviation from approved path</field>
+            <field name="sequence">70</field>
+            <field name="severity">moderate</field>
+            <field name="fine_amount">700.00</field>
+            <field name="color">5</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Time Violation -->
+        <record id="violation_category_time" model="truckguard.violation.category">
+            <field name="name">Time/Schedule Violation</field>
+            <field name="code">TIME_VIOL</field>
+            <field name="description">Late arrivals, missed checkpoints, schedule non-compliance</field>
+            <field name="sequence">80</field>
+            <field name="severity">minor</field>
+            <field name="fine_amount">300.00</field>
+            <field name="color">7</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Cargo Handling -->
+        <record id="violation_category_cargo_handling" model="truckguard.violation.category">
+            <field name="name">Cargo Handling Violation</field>
+            <field name="code">CARGO_HANDLING</field>
+            <field name="description">Improper loading, damaged cargo, unsecured loads</field>
+            <field name="sequence">90</field>
+            <field name="severity">major</field>
+            <field name="fine_amount">900.00</field>
+            <field name="color">8</field>
+            <field name="active">True</field>
+        </record>
+
+        <!-- Violation Category: Other -->
+        <record id="violation_category_other" model="truckguard.violation.category">
+            <field name="name">Other Violation</field>
+            <field name="code">OTHER</field>
+            <field name="description">Miscellaneous violations not covered by other categories</field>
+            <field name="sequence">100</field>
+            <field name="severity">minor</field>
+            <field name="fine_amount">250.00</field>
+            <field name="color">9</field>
+            <field name="active">True</field>
+        </record>
+
+    </data>
+</odoo>

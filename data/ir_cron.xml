@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Scheduled Action: Sync Drivers from Employees (runs daily) -->
+    <record id="ir_cron_sync_drivers" model="ir.cron">
+        <field name="name">TruckGuard: Sync Drivers from Employees</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="state">code</field>
+        <field name="code">model.sync_drivers_from_employees()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Server Action: Manual Sync Button -->
+    <record id="action_sync_drivers_manual" model="ir.actions.server">
+        <field name="name">Sync to TruckGuard</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.sync_drivers_from_employees()
+        </field>
+    </record>
+
+</odoo>

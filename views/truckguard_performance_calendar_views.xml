@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Performance Month Selection Kanban View -->
+    <record id="view_truckguard_performance_month_kanban" model="ir.ui.view">
+        <field name="name">truckguard.performance.month.kanban</field>
+        <field name="model">truckguard.performance.month</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="month_num"/>
+                <field name="year"/>
+                <field name="total_hours"/>
+                <field name="driver_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click" style="padding: 20px;">
+                            <div class="o_kanban_card_header text-center">
+                                <div class="o_kanban_card_header_title">
+                                    <i class="fa fa-bar-chart fa-3x text-success" title="Performance Chart" style="display: block; margin-bottom: 10px;"/>
+                                    <div class="o_primary">
+                                        <strong style="font-size: 1.2em;"><field name="name"/></strong>
+                                    </div>
+                                    <div class="text-muted" style="margin-top: 5px;">
+                                        <field name="year"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content text-center" style="margin-top: 15px;">
+                                <div>
+                                    <span class="badge badge-pill badge-info">
+                                        <i class="fa fa-users" title="Drivers"/> <field name="driver_count"/> drivers
+                                    </span>
+                                </div>
+                                <div style="margin-top: 5px;">
+                                    <span class="badge badge-pill badge-primary">
+                                        <i class="fa fa-clock-o" title="Total Hours"/> <field name="total_hours" widget="float_time"/> hours
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer text-center" style="margin-top: 15px;">
+                                <button type="object" name="action_view_weeks" class="btn btn-success btn-sm">
+                                    <i class="fa fa-arrow-right"/> View Weeks
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Performance Week Selection Kanban View -->
+    <record id="view_truckguard_performance_week_kanban" model="ir.ui.view">
+        <field name="name">truckguard.performance.week.kanban</field>
+        <field name="model">truckguard.performance.week</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="false" edit="false" delete="false" default_order="week_number">
+                <field name="week_number"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="total_hours"/>
+                <field name="driver_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click" style="padding: 15px;">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title text-center">
+                                    <div class="o_primary">
+                                        <strong style="font-size: 1.5em;">Week <field name="week_number"/></strong>
+                                    </div>
+                                    <div class="text-muted" style="margin-top: 5px;">
+                                        <field name="start_date"/> - <field name="end_date"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content text-center" style="margin-top: 10px;">
+                                <div>
+                                    <i class="fa fa-users text-info" title="Drivers"/> 
+                                    <span><field name="driver_count"/> drivers</span>
+                                </div>
+                                <div style="margin-top: 5px;">
+                                    <i class="fa fa-clock-o text-primary" title="Working Hours"/> 
+                                    <span><field name="total_hours" widget="float_time"/> hours</span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer text-center" style="margin-top: 10px;">
+                                <button type="object" name="action_view_performance" class="btn btn-success btn-sm btn-block">
+                                    <i class="fa fa-table"/> View Performance
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Weekly Performance List View -->
+    <record id="view_truckguard_performance_weekly_list" model="ir.ui.view">
+        <field name="name">truckguard.performance.weekly.list</field>
+        <field name="model">truckguard.performance.weekly</field>
+        <field name="arch" type="xml">
+            <list string="Weekly Performance" create="false" edit="false" delete="false"
+                  decoration-success="csr_status == 'normal'"
+                  decoration-warning="csr_status == 'underworked'"
+                  decoration-danger="csr_status == 'overworked'">
+                <field name="driver_id"/>
+                <field name="monday_hours" widget="float_time"/>
+                <field name="tuesday_hours" widget="float_time"/>
+                <field name="wednesday_hours" widget="float_time"/>
+                <field name="thursday_hours" widget="float_time"/>
+                <field name="friday_hours" widget="float_time"/>
+                <field name="saturday_hours" widget="float_time"/>
+                <field name="sunday_hours" widget="float_time"/>
+                <field name="total_hours" widget="float_time" string="Total" class="fw-bold"/>
+                <field name="csr_status" string="CSR Status"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Weekly Performance Form View -->
+    <record id="view_truckguard_performance_weekly_form" model="ir.ui.view">
+        <field name="name">truckguard.performance.weekly.form</field>
+        <field name="model">truckguard.performance.weekly</field>
+        <field name="arch" type="xml">
+            <form string="Weekly Performance" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="driver_id" readonly="1"/></h1>
+                        <h3>
+                            Week: <field name="week_start" readonly="1"/> to <field name="week_end" readonly="1"/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group string="Daily Hours">
+                            <field name="monday_hours" widget="float_time" readonly="1"/>
+                            <field name="tuesday_hours" widget="float_time" readonly="1"/>
+                            <field name="wednesday_hours" widget="float_time" readonly="1"/>
+                            <field name="thursday_hours" widget="float_time" readonly="1"/>
+                            <field name="friday_hours" widget="float_time" readonly="1"/>
+                            <field name="saturday_hours" widget="float_time" readonly="1"/>
+                            <field name="sunday_hours" widget="float_time" readonly="1"/>
+                        </group>
+                        <group string="Weekly Summary">
+                            <field name="total_hours" widget="float_time" readonly="1" class="fw-bold"/>
+                            <field name="csr_status" readonly="1" string="CSR Status"
+                                   decoration-success="csr_status == 'normal'"
+                                   decoration-warning="csr_status == 'underworked'"
+                                   decoration-danger="csr_status == 'overworked'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Performance Month Action -->
+    <record id="action_truckguard_performance_month" model="ir.actions.act_window">
+        <field name="name">Performance Calendar</field>
+        <field name="res_model">truckguard.performance.month</field>
+        <field name="view_mode">kanban</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Select a month to view performance
+            </p>
+            <p>
+                Click on any month to see weekly performance breakdown.
+            </p>
+        </field>
+    </record>
+
+    <!-- Auto-populate months on module load -->
+    <function model="truckguard.performance.month" name="action_populate_months"/>
+
+</odoo>

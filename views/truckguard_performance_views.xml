@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Performance Review List View -->
+    <record id="view_truckguard_performance_tree" model="ir.ui.view">
+        <field name="name">truckguard.performance.tree</field>
+        <field name="model">truckguard.performance</field>
+        <field name="arch" type="xml">
+            <list string="Performance Reviews">
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="review_date"/>
+                <field name="overall_rating" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Performance Review Form View -->
+    <record id="view_truckguard_performance_form" model="ir.ui.view">
+        <field name="name">truckguard.performance.form</field>
+        <field name="model">truckguard.performance</field>
+        <field name="arch" type="xml">
+            <form string="Performance Review">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" 
+                            invisible="state != 'draft'" class="oe_highlight"/>
+                    <button name="action_complete" string="Complete" type="object" 
+                            invisible="state != 'submitted'" class="oe_highlight"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" 
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g., Q1 2024 Performance Review"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="driver_id" options="{'no_create': True}"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="review_date"/>
+                            <field name="reviewer_id"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Performance Ratings" name="ratings">
+                            <group>
+                                <group string="Key Performance Indicators">
+                                    <field name="safety_rating" widget="radio"/>
+                                    <field name="punctuality_rating" widget="radio"/>
+                                    <field name="driving_skill_rating" widget="radio"/>
+                                    <field name="customer_service_rating" widget="radio"/>
+                                    <field name="vehicle_maintenance_rating" widget="radio"/>
+                                </group>
+                                <group string="Overall Score">
+                                    <field name="overall_rating" widget="progressbar"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Feedback" name="feedback">
+                            <group>
+                                <field name="strengths" placeholder="List the driver's key strengths..."/>
+                                <field name="areas_for_improvement" placeholder="List areas where the driver can improve..."/>
+                                <field name="action_plan" placeholder="Outline specific action items for improvement..."/>
+                                <field name="comments" placeholder="Additional comments or notes..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Performance Review Action -->
+    <record id="action_truckguard_performance" model="ir.actions.act_window">
+        <field name="name">Performance Reviews</field>
+        <field name="res_model">truckguard.performance</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Performance Review
+            </p>
+            <p>
+                Track and manage driver performance reviews with ratings and feedback.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Action for Drivers -->
+    <record id="action_truckguard_driver" model="ir.actions.act_window">
+        <field name="name">Drivers</field>
+        <field name="res_model">truckguard.truckguard</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first driver
+            </p>
+            <p>
+                Manage your drivers and their assignments.
+            </p>
+        </field>
+    </record>
+
+    <!-- TruckGuard Root Menu -->
+    <menuitem id="menu_truckguard_root"
+              name="TruckGuard"
+              sequence="10"/>
+
+    <!-- ========================================= -->
+    <!-- DRIVERS AND SHIFTS MENU -->
+    <!-- ========================================= -->
+
+    <!-- Drivers and Shifts Menu (Parent) -->
+    <menuitem id="menu_truckguard_drivers_shifts"
+              name="Drivers and Shifts"
+              parent="menu_truckguard_root"
+              sequence="10"/>
+
+    <!-- Drivers Menu (Submenu) -->
+    <menuitem id="menu_truckguard_drivers"
+              name="Drivers"
+              parent="menu_truckguard_drivers_shifts"
+              action="action_truckguard_driver"
+              sequence="10"/>
+
+    <!-- Calendar Attendance Menu (Submenu) - Month/Day Selection -->
+    <menuitem id="menu_truckguard_calendar"
+              name="Attendance Calendar"
+              parent="menu_truckguard_drivers_shifts"
+              action="action_truckguard_calendar_month"
+              sequence="15"/>
+
+    <!-- Performance Calendar Menu (Submenu) - Month/Week Selection -->
+    <menuitem id="menu_truckguard_performance"
+              name="Performance Calendar"
+              parent="menu_truckguard_drivers_shifts"
+              action="action_truckguard_performance_month"
+              sequence="40"/>
+
+    <!-- ========================================= -->
+    <!-- ACCOUNTING MENU -->
+    <!-- ========================================= -->
+
+    <!-- Accounting Menu (Parent) -->
+    <menuitem id="menu_truckguard_accounting"
+              name="Fleet Accounting"
+              parent="menu_truckguard_root"
+              sequence="20"/>
+
+    <!-- Driver Expense Claims Menu (Submenu) -->
+    <menuitem id="menu_truckguard_driver_expenses"
+              name="Driver Expense Claims"
+              parent="menu_truckguard_accounting"
+              action="action_truckguard_driver_expense"
+              sequence="10"/>
+
+    <!-- Driver Fines & Penalties Menu (Submenu) -->
+    <menuitem id="menu_truckguard_driver_fines"
+              name="Fines &amp; Penalties"
+              parent="menu_truckguard_accounting"
+              action="action_truckguard_driver_fine"
+              sequence="20"/>
+
+    <!-- ========================================= -->
+    <!-- PERMITS MENU -->
+    <!-- ========================================= -->
+
+    <!-- Permits Management Menu (Parent) -->
+    <menuitem id="menu_permits"
+              name="Permits"
+              parent="menu_truckguard_root"
+              sequence="30"/>
+
+    <!-- All Permits Menu (Submenu) -->
+    <menuitem id="menu_all_permits"
+              name="All Permits"
+              parent="menu_permits"
+              action="action_transport_permit"
+              sequence="10"/>
+
+    <!-- Pending Review (Manager) -->
+    <menuitem id="menu_pending_review"
+              name="Pending Review"
+              parent="menu_permits"
+              action="action_permits_pending_review"
+              groups="fleet.fleet_group_manager"
+              sequence="15"/>
+
+    <!-- Create Permit Menu (Submenu) -->
+    <menuitem id="menu_create_permit"
+              name="Create Permit"
+              parent="menu_permits"
+              action="action_create_permit"
+              sequence="20"/>
+
+    <!-- ========================================= -->
+    <!-- ROUTES & CARGO MENU -->
+    <!-- ========================================= -->
+
+    <!-- Routes & Cargo Menu (Parent) -->
+    <menuitem id="menu_truckguard_routes_cargo"
+              name="Routes &amp; Cargo"
+              parent="menu_truckguard_root"
+              sequence="35"/>
+
+    <!-- Routes Menu (Submenu) -->
+    <menuitem id="menu_truckguard_routes"
+              name="Routes"
+              parent="menu_truckguard_routes_cargo"
+              action="action_truckguard_route"
+              sequence="10"/>
+
+    <!-- Cargo Items Menu (Submenu) -->
+    <menuitem id="menu_truckguard_cargo"
+              name="Cargo Items"
+              parent="menu_truckguard_routes_cargo"
+              action="action_truckguard_cargo"
+              sequence="20"/>
+
+    <!-- ========================================= -->
+    <!-- VIOLATIONS MENU -->
+    <!-- ========================================= -->
+
+    <!-- Violations Menu (Direct Access) -->
+    <menuitem id="menu_truckguard_violations"
+              name="Violations"
+              parent="menu_truckguard_root"
+              action="action_truckguard_violation"
+              sequence="37"/>
+
+    <!-- ========================================= -->
+    <!-- CSR & SUSTAINABILITY MENU -->
+    <!-- ========================================= -->
+
+    <!-- CSR & Sustainability Menu (Parent) -->
+    <menuitem id="menu_truckguard_csr"
+              name="CSR &amp; Sustainability"
+              parent="menu_truckguard_root"
+              sequence="38"/>
+
+    <!-- CSR Fund Allocations Menu (Submenu) -->
+    <menuitem id="menu_truckguard_csr_fund"
+              name="CSR Fund Allocations"
+              parent="menu_truckguard_csr"
+              action="action_truckguard_csr_fund"
+              sequence="10"/>
+
+    <!-- CSR Expenses Shortcut (Submenu) -->
+    <menuitem id="menu_truckguard_csr_expenses_link"
+              name="CSR Expenses"
+              parent="menu_truckguard_csr"
+              action="action_truckguard_csr_expense"
+              sequence="20"/>
+
+    <!-- ========================================= -->
+    <!-- FLEET MANAGEMENT MENU -->
+    <!-- ========================================= -->
+
+    <!-- Fleet Management Menu (Parent) -->
+    <menuitem id="menu_truckguard_fleet"
+              name="Fleet Management"
+              parent="menu_truckguard_root"
+              sequence="40"/>
+
+    <!-- Vehicles (Built-in Odoo Fleet) -->
+    <menuitem id="menu_truckguard_vehicles"
+              name="Vehicles"
+              parent="menu_truckguard_fleet"
+              action="fleet.fleet_vehicle_action"
+              sequence="10"/>
+
+    <!-- Truck Inspections (Custom) -->
+    <menuitem id="menu_truckguard_inspections"
+              name="Truck Inspections"
+              parent="menu_truckguard_fleet"
+              action="action_truck_inspection"
+              sequence="20"/>
+
+    <!-- ========================================= -->
+    <!-- COMPLIANCE & VIOLATIONS MENU (Inspector) -->
+    <!-- ========================================= -->
+
+    <!-- Compliance & Violations Menu (Parent) - Inspector Access -->
+    <menuitem id="menu_truckguard_compliance"
+              name="Compliance &amp; Violations"
+              parent="menu_truckguard_root"
+              groups="group_truckguard_inspector"
+              sequence="50"/>
+
+    <!-- Driver Risk Scores -->
+    <menuitem id="menu_violations_aggregation"
+              name="Driver Risk Scores"
+              parent="menu_truckguard_compliance"
+              action="action_violations_aggregation"
+              groups="group_truckguard_inspector"
+              sequence="5"/>
+
+    <!-- My Inspections (Inspector) -->
+    <menuitem id="menu_my_inspections"
+              name="My Inspections"
+              parent="menu_truckguard_compliance"
+              action="action_truck_inspection"
+              groups="group_truckguard_inspector"
+              sequence="10"/>
+
+    <!-- Trip Violations -->
+    <menuitem id="menu_truckguard_trip_violations"
+              name="Trip Violations"
+              parent="menu_truckguard_compliance"
+              action="action_truckguard_violation"
+              groups="group_truckguard_inspector"
+              sequence="15"/>
+
+    <!-- Violation Records (Inspector) -->
+    <menuitem id="menu_violation_records"
+              name="Violation Records"
+              parent="menu_truckguard_compliance"
+              action="action_violation_record"
+              groups="group_truckguard_inspector"
+              sequence="20"/>
+
+    <!-- Violation Categories (Admin/Manager) -->
+    <menuitem id="menu_violation_categories"
+              name="Violation Categories"
+              parent="menu_truckguard_compliance"
+              action="action_violation_category"
+              groups="group_truckguard_manager"
+              sequence="30"/>
+
+</odoo>

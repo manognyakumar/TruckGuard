@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- ============================================ -->
+        <!-- DEFAULT JOURNAL FOR TRUCKGUARD              -->
+        <!-- ============================================ -->
+        
+        <!-- Miscellaneous Operations Journal -->
+        <record id="account_journal_truckguard_misc" model="account.journal">
+            <field name="name">TruckGuard Miscellaneous</field>
+            <field name="code">TGMISC</field>
+            <field name="type">general</field>
+            <field name="active">True</field>
+            <field name="show_on_dashboard">True</field>
+        </record>
+        
+    </data>
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add smart button to HR Employee form -->
+    <record id="view_employee_form_driver" model="ir.ui.view">
+        <field name="name">hr.employee.form.driver</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_driver" type="object" 
+                        class="oe_stat_button" icon="fa-truck"
+                        invisible="not is_driver">
+                    <field name="is_driver" invisible="1"/>
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_text">Driver</span>
+                        <span class="o_stat_text">Record</span>
+                    </div>
+                </button>
+                <button name="%(truckguard.action_truck_inspection)d" type="action" 
+                        class="oe_stat_button" icon="fa-clipboard-check"
+                        invisible="not is_inspector"
+                        context="{'search_default_inspector_id': id}">
+                    <field name="is_inspector" invisible="1"/>
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="inspection_count"/>
+                        </span>
+                        <span class="o_stat_text">Inspections</span>
+                    </div>
+                </button>
+                <button name="%(truckguard.action_violation_record)d" type="action" 
+                        class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not is_inspector or violation_found_count == 0"
+                        context="{'search_default_inspector_id': id}">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value text-danger">
+                            <field name="violation_found_count"/>
+                        </span>
+                        <span class="o_stat_text">Violations Found</span>
+                    </div>
+                </button>
+            </xpath>
+            
+            <!-- Add Inspector Information to employee form -->
+            <xpath expr="//page[@name='hr_settings']" position="after">
+                <page string="Inspector Details" name="inspector_details" invisible="not is_inspector">
+                    <group>
+                        <group string="Inspector Certification">
+                            <field name="is_inspector"/>
+                            <field name="inspector_id" placeholder="e.g., INSP-001"/>
+                            <field name="inspector_certification" placeholder="License/Certification Number"/>
+                            <field name="inspector_specialization"/>
+                            <field name="active_inspector" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Performance Metrics">
+                            <field name="inspection_count" readonly="1"/>
+                            <field name="violation_found_count" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
+

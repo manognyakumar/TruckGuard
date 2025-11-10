@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Driver Fine List View -->
+    <record id="view_truckguard_driver_fine_list" model="ir.ui.view">
+        <field name="name">truckguard.driver.fine.list</field>
+        <field name="model">truckguard.driver.fine</field>
+        <field name="arch" type="xml">
+            <list string="Driver Fines &amp; Penalties">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="driver_id"/>
+                <field name="violation_type"/>
+                <field name="severity" widget="badge"
+                       decoration-info="severity == 'minor'"
+                       decoration-warning="severity == 'moderate'"
+                       decoration-danger="severity in ['major', 'critical']"/>
+                <field name="fine_amount" sum="Total Fines"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state in ['deducted', 'paid']"
+                       decoration-danger="state == 'cancelled'"/>
+                <field name="warning_count" string="Total Warnings"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Driver Fine Form View -->
+    <record id="view_truckguard_driver_fine_form" model="ir.ui.view">
+        <field name="name">truckguard.driver.fine.form</field>
+        <field name="model">truckguard.driver.fine</field>
+        <field name="arch" type="xml">
+            <form string="Driver Fine &amp; Penalty">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button name="action_post_to_accounting" type="object" string="Post to Accounting"
+                            class="oe_highlight" invisible="state != 'approved'"/>
+                    <button name="action_mark_paid_externally" type="object" string="Mark as Paid"
+                            invisible="state != 'deducted'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ['draft', 'confirmed']"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ['cancelled']"/>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="draft,confirmed,approved,deducted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_driver_fines" type="object"
+                                class="oe_stat_button" icon="fa-warning">
+                            <field name="warning_count" widget="statinfo" string="Total Fines"/>
+                        </button>
+                        <button name="%(account.action_move_journal_line)d" type="action"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not move_id"
+                                context="{'default_move_id': move_id}">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Journal</span>
+                                <span class="o_stat_text">Entry</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="severity != 'critical'">
+                        <strong>Critical Violation!</strong> This is a serious offense that requires immediate attention.
+                    </div>
+                    <group>
+                        <group string="Violation Details">
+                            <field name="date"/>
+                            <field name="driver_id"/>
+                            <field name="employee_id" readonly="1"/>
+                            <field name="violation_type"/>
+                            <field name="severity"/>
+                            <field name="location"/>
+                        </group>
+                        <group string="Fine Details">
+                            <field name="fine_amount" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="deduction_type"/>
+                            <field name="installment_count" invisible="deduction_type != 'installment'"/>
+                            <field name="installment_amount" invisible="deduction_type != 'installment'"/>
+                        </group>
+                    </group>
+                    <group string="Violation Description">
+                        <field name="description" nolabel="1" placeholder="Describe the violation..."/>
+                    </group>
+                    <notebook>
+                        <page string="Citation Details">
+                            <group>
+                                <group>
+                                    <field name="ticket_number"/>
+                                    <field name="authority"/>
+                                </group>
+                                <group>
+                                    <field name="deduction_date" readonly="1"/>
+                                    <field name="payment_reference"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Approval Details" invisible="state in ['draft', 'confirmed']">
+                            <group>
+                                <field name="approved_by"/>
+                                <field name="approved_date"/>
+                                <field name="move_id" readonly="1"/>
+                                <field name="move_state" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Internal Notes">
+                            <field name="notes" nolabel="1" placeholder="Internal notes..."/>
+                        </page>
+                        <page string="Evidence">
+                            <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Driver Fine Search View -->
+    <record id="view_truckguard_driver_fine_search" model="ir.ui.view">
+        <field name="name">truckguard.driver.fine.search</field>
+        <field name="model">truckguard.driver.fine</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="description"/>
+                <field name="ticket_number"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Driver Fine Action -->
+    <record id="action_truckguard_driver_fine" model="ir.actions.act_window">
+        <field name="name">Driver Fines &amp; Penalties</field>
+        <field name="res_model">truckguard.driver.fine</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first fine or penalty record
+            </p>
+            <p>
+                Track driver violations and fines with automatic accounting integration.
+                Fines can be deducted from salary or paid externally.
+            </p>
+        </field>
+    </record>
+
+</odoo>

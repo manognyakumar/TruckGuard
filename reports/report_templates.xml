@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- CO2 Emissions Report Template -->
+    <template id="report_co2_emissions_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>CO₂ Emissions Report</h2>
+                        
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Report Period:</strong><br/>
+                                <span t-field="o.date_from"/> to <span t-field="o.date_to"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Filters Applied:</strong><br/>
+                                <t t-if="o.vehicle_id">
+                                    Vehicle: <span t-field="o.vehicle_id"/><br/>
+                                </t>
+                                <t t-if="o.driver_id">
+                                    Driver: <span t-field="o.driver_id"/><br/>
+                                </t>
+                                <t t-if="not o.vehicle_id and not o.driver_id">
+                                    All Vehicles &amp; Drivers
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="row mb32">
+                            <div class="col-12">
+                                <h4>CO₂ Emissions Summary</h4>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Total Routes:</strong></td>
+                                        <td><span t-esc="len(o.route_ids)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Distance:</strong></td>
+                                        <td><span t-esc="'%.2f' % o.total_distance"/> km</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total CO₂ Emissions:</strong></td>
+                                        <td><span t-esc="'%.2f' % o.total_co2"/> kg</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Average CO₂/km:</strong></td>
+                                        <td><span t-esc="'%.4f' % o.avg_co2_per_km"/> kg/km</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Cargo Weight:</strong></td>
+                                        <td><span t-esc="'%.2f' % o.total_cargo_weight"/> kg</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mb32" t-if="o.route_ids">
+                            <div class="col-12">
+                                <h4>Route Details</h4>
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Route</th>
+                                            <th>Origin → Destination</th>
+                                            <th>Vehicle</th>
+                                            <th>Distance (km)</th>
+                                            <th>CO₂ (kg)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.route_ids" t-as="route">
+                                            <tr>
+                                                <td><span t-field="route.date"/></td>
+                                                <td><span t-field="route.name"/></td>
+                                                <td><span t-field="route.origin"/> → <span t-field="route.destination"/></td>
+                                                <td><span t-field="route.vehicle_id"/></td>
+                                                <td><span t-esc="'%.2f' % route.distance_km"/></td>
+                                                <td><span t-esc="'%.2f' % route.co2_emissions_kg"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row" t-if="o.cargo_ids">
+                            <div class="col-12">
+                                <h4>Cargo Details</h4>
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Cargo Name</th>
+                                            <th>Route</th>
+                                            <th>Type</th>
+                                            <th>Weight (kg)</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.cargo_ids" t-as="cargo">
+                                            <tr>
+                                                <td><span t-field="cargo.name"/></td>
+                                                <td><span t-field="cargo.route_id"/></td>
+                                                <td><span t-field="cargo.cargo_type"/></td>
+                                                <td><span t-esc="'%.2f' % cargo.weight"/></td>
+                                                <td><span t-field="cargo.state"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- CO2 Report Action -->
+    <record id="action_report_co2_emissions" model="ir.actions.report">
+        <field name="name">CO₂ Emissions Report</field>
+        <field name="model">truckguard.co2_report_wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">truckguard.report_co2_emissions_document</field>
+        <field name="report_file">truckguard.report_co2_emissions_document</field>
+        <field name="print_report_name">'CO₂ Emissions Report'</field>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Violations Summary Report Template -->
+    <template id="report_violations_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Violations &amp; Compliance Report</h2>
+                        
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Report Period:</strong><br/>
+                                <span t-field="o.date_from"/> to <span t-field="o.date_to"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Filters Applied:</strong><br/>
+                                <t t-if="o.driver_id">
+                                    Driver: <span t-field="o.driver_id"/><br/>
+                                </t>
+                                <t t-if="o.vehicle_id">
+                                    Vehicle: <span t-field="o.vehicle_id"/><br/>
+                                </t>
+                                <t t-if="not o.driver_id and not o.vehicle_id">
+                                    All Drivers &amp; Vehicles
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="row mb32">
+                            <div class="col-12">
+                                <h4>Summary Statistics</h4>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Total Violations:</strong></td>
+                                        <td><span t-field="o.total_violations"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mb32">
+                            <div class="col-12">
+                                <h4>Violations by Category</h4>
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Violation Category</th>
+                                            <th>Count</th>
+                                            <th>Percentage (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.get_category_stats()" t-as="stat">
+                                            <tr>
+                                                <td><span t-esc="stat['category']"/></td>
+                                                <td><span t-esc="stat['count']"/></td>
+                                                <td><span t-esc="'%.1f' % stat['percentage']"/>%</td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <h4>Violation Details</h4>
+                                <table class="table table-bordered table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Reference</th>
+                                            <th>Driver</th>
+                                            <th>Vehicle</th>
+                                            <th>Category</th>
+                                            <th>Severity</th>
+                                            <th>Status</th>
+                                            <th>Fine (AED)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.violation_ids" t-as="violation">
+                                            <tr>
+                                                <td><span t-field="violation.date"/></td>
+                                                <td><span t-field="violation.name"/></td>
+                                                <td><span t-field="violation.driver_id"/></td>
+                                                <td><span t-field="violation.vehicle_id"/></td>
+                                                <td><span t-field="violation.category"/></td>
+                                                <td><span t-field="violation.violation_severity"/></td>
+                                                <td><span t-field="violation.state"/></td>
+                                                <td><span t-field="violation.fine_amount_aed"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt32" t-if="o.violation_ids">
+                            <div class="col-12">
+                                <h4>Total Fines Summary</h4>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Total Fines (AED):</strong></td>
+                                        <td><strong><t t-esc="'%.2f' % sum(o.violation_ids.mapped('fine_amount_aed'))"/></strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Violations Report Action -->
+    <record id="action_report_violations" model="ir.actions.report">
+        <field name="name">Violations Summary Report</field>
+        <field name="model">truckguard.violation.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">truckguard.report_violations_document</field>
+        <field name="report_file">truckguard.report_violations_document</field>
+        <field name="print_report_name">'Violations &amp; Compliance Report'</field>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

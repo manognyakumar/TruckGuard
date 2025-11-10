@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Attendance Calendar View -->
+    <record id="view_truckguard_attendance_calendar" model="ir.ui.view">
+        <field name="name">truckguard.attendance.calendar</field>
+        <field name="model">truckguard.attendance</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance Calendar" date_start="attendance_date" color="status" mode="month" create="false" delete="false" edit="false">
+                <field name="driver_id"/>
+                <field name="status"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Attendance Pivot View -->
+    <record id="view_truckguard_attendance_pivot" model="ir.ui.view">
+        <field name="name">truckguard.attendance.pivot</field>
+        <field name="model">truckguard.attendance</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis">
+                <field name="attendance_date" type="row" interval="day"/>
+                <field name="driver_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Attendance List View -->
+    <record id="view_truckguard_attendance_tree" model="ir.ui.view">
+        <field name="name">truckguard.attendance.tree</field>
+        <field name="model">truckguard.attendance</field>
+        <field name="arch" type="xml">
+            <list string="Daily Attendance" 
+                  create="true" 
+                  editable="bottom"
+                  decoration-success="status == 'present'" 
+                  decoration-danger="status == 'absent'" 
+                  decoration-muted="not check_in">
+                <field name="attendance_date"/>
+                <field name="driver_id"/>
+                <field name="check_in" widget="datetime"/>
+                <field name="check_out" widget="datetime"/>
+                <field name="status" readonly="1" invisible="1"/>
+                <field name="worked_hours" widget="float_time" readonly="1" string="Hours Worked"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Attendance Form View -->
+    <record id="view_truckguard_attendance_form" model="ir.ui.view">
+        <field name="name">truckguard.attendance.form</field>
+        <field name="model">truckguard.attendance</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Record" create="false" edit="false" delete="false">
+                <header>
+                    <field name="status" widget="statusbar" statusbar_visible="scheduled,present,absent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="attendance_date" readonly="1"/>
+                            <field name="driver_id" readonly="1"/>
+                            <field name="employee_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="check_in" widget="datetime" readonly="1"/>
+                            <field name="check_out" widget="datetime" readonly="1"/>
+                            <field name="worked_hours" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="Add any notes about attendance..." readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Daily Attendance Wizard -->
+    <record id="view_truckguard_attendance_wizard_form" model="ir.ui.view">
+        <field name="name">truckguard.attendance.wizard.form</field>
+        <field name="model">truckguard.attendance.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Daily Attendance">
+                <group>
+                    <group>
+                        <field name="attendance_date"/>
+                    </group>
+                    <group>
+                        <field name="driver_search" placeholder="Search driver by name..."/>
+                    </group>
+                </group>
+                <group string="Scheduled Drivers">
+                    <field name="attendance_line_ids" nolabel="1">
+                        <list create="false" delete="false" open_form_view="0">
+                            <field name="driver_name" readonly="1"/>
+                            <field name="is_present" widget="boolean_toggle"/>
+                            <field name="driver_id" column_invisible="1"/>
+                            <field name="attendance_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </group>
+                <footer>
+                    <button name="action_save_attendance" string="Close" type="object" class="oe_highlight"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Attendance Action -->
+    <record id="action_truckguard_attendance" model="ir.actions.act_window">
+        <field name="name">Attendance</field>
+        <field name="res_model">truckguard.attendance</field>
+        <field name="view_mode">list,calendar,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No attendance records yet
+            </p>
+            <p>
+                Click <b>Create</b> to add attendance for a driver.<br/>
+                Select the date, driver, and enter check-in/check-out times.<br/>
+                Hours worked will be calculated automatically.
+            </p>
+        </field>
+    </record>
+
+    <!-- Daily Attendance Wizard Action -->
+    <record id="action_truckguard_daily_attendance" model="ir.actions.act_window">
+        <field name="name">Daily Attendance</field>
+        <field name="res_model">truckguard.attendance.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{}</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Month Selection Kanban View -->
+    <record id="view_truckguard_calendar_month_kanban" model="ir.ui.view">
+        <field name="name">truckguard.calendar.month.kanban</field>
+        <field name="model">truckguard.calendar.month</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="month_num"/>
+                <field name="year"/>
+                <field name="attendance_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click" style="padding: 20px;">
+                            <div class="o_kanban_card_header text-center">
+                                <div class="o_kanban_card_header_title">
+                                    <i class="fa fa-calendar fa-3x text-primary" title="Calendar Month" style="display: block; margin-bottom: 10px;"/>
+                                    <div class="o_primary">
+                                        <strong style="font-size: 1.2em;"><field name="name"/></strong>
+                                    </div>
+                                    <div class="text-muted" style="margin-top: 5px;">
+                                        <field name="year"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content text-center" style="margin-top: 15px;">
+                                <div t-if="record.attendance_count.raw_value > 0">
+                                    <span class="badge badge-pill badge-info">
+                                        <field name="attendance_count"/> records
+                                    </span>
+                                </div>
+                                <div t-else="">
+                                    <span class="badge badge-pill badge-secondary">No records</span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer text-center" style="margin-top: 15px;">
+                                <button type="object" name="action_view_days" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-arrow-right"/> View Days
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Day Selection Kanban View -->
+    <record id="view_truckguard_calendar_day_kanban" model="ir.ui.view">
+        <field name="name">truckguard.calendar.day.kanban</field>
+        <field name="model">truckguard.calendar.day</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="false" edit="false" delete="false" default_order="day">
+                <field name="day"/>
+                <field name="day_name"/>
+                <field name="date"/>
+                <field name="is_today"/>
+                <field name="attendance_count"/>
+                <field name="present_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click" style="padding: 15px;">
+                            <t t-set="is_today" t-value="record.is_today.raw_value"/>
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title text-center">
+                                    <div t-if="is_today" class="badge badge-success" style="margin-bottom: 5px;">TODAY</div>
+                                    <div class="o_primary">
+                                        <strong style="font-size: 2em;"><field name="day"/></strong>
+                                    </div>
+                                    <div class="text-muted">
+                                        <field name="day_name"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_content text-center" style="margin-top: 10px;">
+                                <div t-if="record.attendance_count.raw_value > 0">
+                                    <i class="fa fa-users text-info" title="Attendance"/> 
+                                    <span class="text-success"><field name="present_count"/></span>
+                                    /
+                                    <span><field name="attendance_count"/></span>
+                                    <span class="text-muted"> present</span>
+                                </div>
+                                <div t-else="">
+                                    <span class="text-muted">No attendance</span>
+                                </div>
+                            </div>
+                            <div class="o_kanban_card_footer text-center" style="margin-top: 10px;">
+                                <button type="object" name="action_view_attendance" class="btn btn-primary btn-sm btn-block">
+                                    <i class="fa fa-eye"/> View Attendance
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Month Selection Action -->
+    <record id="action_truckguard_calendar_month" model="ir.actions.act_window">
+        <field name="name">Attendance Calendar</field>
+        <field name="res_model">truckguard.calendar.month</field>
+        <field name="view_mode">kanban</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Select a month to view attendance
+            </p>
+            <p>
+                Click on any month card to see the daily calendar and manage attendance.
+            </p>
+        </field>
+    </record>
+
+    <!-- Day Selection Action -->
+    <record id="action_truckguard_calendar_day" model="ir.actions.act_window">
+        <field name="name">Select Day</field>
+        <field name="res_model">truckguard.calendar.day</field>
+        <field name="view_mode">kanban</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Select a day to view attendance
+            </p>
+            <p>
+                Click on any day card to view and manage driver attendance for that day.
+            </p>
+        </field>
+    </record>
+
+    <!-- Auto-populate months on module load -->
+    <function model="truckguard.calendar.month" name="action_populate_months"/>
+
+</odoo>

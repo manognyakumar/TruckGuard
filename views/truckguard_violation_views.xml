@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Violation List View -->
+    <record id="view_truckguard_violation_list" model="ir.ui.view">
+        <field name="name">truckguard.violation.list</field>
+        <field name="model">truckguard.violation</field>
+        <field name="arch" type="xml">
+            <list string="Violations">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <field name="trip_ref_id"/>
+                <field name="category"/>
+                <field name="violation_severity"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'reported'"
+                       decoration-danger="state == 'under_review'"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Violation Form View -->
+    <record id="view_truckguard_violation_form" model="ir.ui.view">
+        <field name="name">truckguard.violation.form</field>
+        <field name="model">truckguard.violation</field>
+        <field name="arch" type="xml">
+            <form string="Violation">
+                <header>
+                    <button name="action_report" string="Report" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_review" string="Review" type="object"
+                            class="oe_highlight" invisible="state != 'reported'"/>
+                    <button name="action_resolve" string="Resolve" type="object"
+                            class="oe_highlight" invisible="state != 'under_review'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'reported', 'under_review')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="draft,reported,under_review,resolved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                    </div>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="driver_id"/>
+                            <field name="driver_aggregation_id" readonly="1"/>
+                            <field name="vehicle_id"/>
+                        </group>
+                        <group>
+                            <field name="trip_ref_id"/>
+                            <field name="trip_ref_model"/>
+                            <field name="route_id"/>
+                            <field name="category"/>
+                            <field name="violation_severity"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Fine Information">
+                        <field name="fine_amount_aed"/>
+                        <field name="accounting_invoice_id"/>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                        <page string="Permit Integration">
+                            <group>
+                                <field name="driver_aggregation_id" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Violation Action Window -->
+    <record id="action_truckguard_violation" model="ir.actions.act_window">
+        <field name="name">Violations</field>
+        <field name="res_model">truckguard.violation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first violation record
+            </p>
+            <p>
+                Track and manage violation records.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu items moved to truckguard_menu.xml -->
+
+</odoo>

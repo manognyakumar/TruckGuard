@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Email Template for Permit Creation -->
+    <record id="email_template_permit_created" model="mail.template">
+        <field name="name">Permit Created Notification</field>
+        <field name="email_from">${(object.company_id.email or user.email_formatted)}</field>
+        <field name="subject">Your Transport Permit ${object.permit_id} has been created</field>
+        <field name="model_id" ref="model_transport_permit"/>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p>Dear ${object.driver_name},</p>
+                
+                <p>Your transport permit has been successfully created in the TruckGuard system.</p>
+                
+                <h3>Permit Details:</h3>
+                <ul>
+                    <li><strong>Permit ID:</strong> ${object.permit_id}</li>
+                    <li><strong>Driver:</strong> ${object.driver_name}</li>
+                    <li><strong>Vehicle:</strong> ${object.vehicle_name} (${object.vehicle_license_plate})</li>
+                    <li><strong>Permit Date:</strong> ${object.permit_date}</li>
+                    <li><strong>Status:</strong> ${object.permit_status}</li>
+                </ul>
+                
+                <p>Your permit is currently being processed. The system will automatically calculate a risk score using AI analysis of your driving history, including fines, success rate, violations, and manager reviews.</p>
+                
+                <p>You will receive another notification once the permit has been approved or flagged.</p>
+                
+                <br/>
+                <p>Best regards,</p>
+                <p>TruckGuard System</p>
+            </div>
+        </field>
+    </record>
+
+</odoo>

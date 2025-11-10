@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Email Template for TruckGuard -->
+        <record id="email_template_truckguard_v2" model="mail.template">
+            <field name="name">TruckGuard Driver Notification v2</field>
+            <field name="model_id" ref="model_truckguard_truckguard"/>
+            <field name="subject">TruckGuard Notification - {{ object.name }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px; font-family: Arial, Helvetica, sans-serif; font-size: 14px;">
+                    <p>Hello <strong><t t-out="object.name"/></strong>,</p>
+                    <p>This is a notification from TruckGuard.</p>
+                    
+                    <table style="width: 100%; margin: 20px 0; border-collapse: collapse;">
+                        <tr>
+                            <td style="padding: 10px; background-color: #f5f5f5; font-weight: bold;">Driver Name:</td>
+                            <td style="padding: 10px; background-color: #f5f5f5;"><t t-out="object.name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; font-weight: bold;">Email:</td>
+                            <td style="padding: 10px;"><t t-out="object.email"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; background-color: #f5f5f5; font-weight: bold;">Phone:</td>
+                            <td style="padding: 10px; background-color: #f5f5f5;"><t t-out="object.phone or 'N/A'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; font-weight: bold;">License Number:</td>
+                            <td style="padding: 10px;"><t t-out="object.license_number or 'N/A'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; background-color: #f5f5f5; font-weight: bold;">Truck Number:</td>
+                            <td style="padding: 10px; background-color: #f5f5f5;"><t t-out="object.truck_number or 'N/A'"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; font-weight: bold;">Status:</td>
+                            <td style="padding: 10px;"><t t-out="object.status"/></td>
+                        </tr>
+                    </table>
+
+                    <div t-if="object.notes" style="margin-top: 20px;">
+                        <strong>Notes:</strong><br/>
+                        <t t-out="object.notes"/>
+                    </div>
+
+                    <p style="margin-top: 30px;">
+                        Thank you for being part of TruckGuard!
+                    </p>
+                    
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0; color: #888; font-size: 12px;">
+                        <p>This is an automated message from TruckGuard. Please do not reply to this email.</p>
+                    </div>
+                </div>
+            </field>
+        </record>
+
+    </data>
+</odoo>

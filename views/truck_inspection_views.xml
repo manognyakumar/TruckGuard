@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree/List View -->
+    <record id="view_truck_inspection_list" model="ir.ui.view">
+        <field name="name">truckguard.truck.inspection.list</field>
+        <field name="model">truckguard.truck.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Truck Inspections" 
+                  decoration-success="inspection_result=='pass'" 
+                  decoration-warning="inspection_result=='warning'" 
+                  decoration-danger="inspection_result=='fail'"
+                  sample="1">
+                <field name="name" readonly="1"/>
+                <field name="inspection_datetime" required="1"/>
+                <field name="vehicle_id" required="1"/>
+                <field name="driver_id" optional="show"/>
+                <field name="checkpoint_location" required="1"/>
+                <field name="inspector_user_id" required="1"/>
+                <field name="actual_weight_kg" required="1" sum="Total Weight"/>
+                <field name="max_capacity" optional="hide"/>
+                <field name="is_overweight" widget="boolean" optional="show"/>
+                <field name="violation_detected" widget="boolean" optional="show"/>
+                <field name="violation_type" optional="hide"/>
+                <field name="fine_amount_aed" sum="Total Fines" optional="show"/>
+                <field name="inspection_result" widget="badge"
+                       decoration-success="inspection_result=='pass'"
+                       decoration-warning="inspection_result=='warning'"
+                       decoration-danger="inspection_result=='fail'"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state=='draft'" 
+                       decoration-success="state=='approved'"
+                       decoration-muted="state=='closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search view removed - Odoo will generate automatic search functionality -->
+
+    <!-- Form View -->
+    <record id="view_truck_inspection_form" model="ir.ui.view">
+        <field name="name">truckguard.truck.inspection.form</field>
+        <field name="model">truckguard.truck.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Truck Inspection">
+                <header>
+                    <button name="action_complete" string="Complete" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" 
+                            class="oe_highlight" invisible="state != 'completed'"/>
+                    <button name="action_close" string="Close" type="object" 
+                            invisible="state not in ['completed', 'approved']"/>
+                    <button name="action_create_followup_task" string="Create Follow-up Task" 
+                            type="object" class="btn-warning" 
+                            invisible="violation_detected == False or followup_task_id != False"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" 
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" 
+                           statusbar_visible="draft,completed,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" 
+                                   options='{"terminology": "archive"}'/>
+                        </button>
+                        <button name="action_view_violations" type="object" 
+                                class="oe_stat_button" icon="fa-exclamation-triangle" 
+                                invisible="violations_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="violations_count"/>
+                                </span>
+                                <span class="o_stat_text">Violations</span>
+                            </div>
+                        </button>
+                        <button name="action_view_followup_task" type="object" 
+                                class="oe_stat_button" icon="fa-tasks" 
+                                invisible="followup_task_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Follow-up</span>
+                                <span class="o_stat_value">
+                                    <field name="followup_task_id" readonly="1"/>
+                                </span>
+                            </div>
+                        </button>
+                        <button name="action_view_fine_invoice" type="object" 
+                                class="oe_stat_button" icon="fa-file-text-o" 
+                                invisible="fine_invoice_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Fine</span>
+                                <span class="o_stat_value">
+                                    <field name="fine_amount_aed" widget="monetary"/>
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Violation Detected" 
+                            bg_color="text-bg-danger" invisible="violation_detected == False"/>
+                    <widget name="web_ribbon" title="Overweight" 
+                            bg_color="text-bg-warning" invisible="is_overweight == False"/>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" placeholder="Auto-generated on save"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Inspection Details">
+                            <field name="vehicle_id" options="{'no_create': True}" required="1"/>
+                            <field name="driver_id" readonly="1" force_save="1"/>
+                            <field name="inspector_user_id" options="{'no_create': True}" required="1"/>
+                            <field name="inspector_id" options="{'no_create': True}" 
+                                   domain="[('is_inspector', '=', True)]"/>
+                            <field name="inspector_name"/>
+                            <field name="inspector_certification"/>
+                            <field name="inspection_datetime" required="1"/>
+                        </group>
+                        <group string="Checkpoint Location">
+                            <field name="checkpoint_location" placeholder="e.g., Al Ain Border Checkpoint" required="1"/>
+                            <field name="checkpoint_lat" placeholder="24.2075"/>
+                            <field name="checkpoint_lon" placeholder="55.7447"/>
+                            <field name="weather_conditions" placeholder="e.g., Clear, Rainy, Sandstorm"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <!-- Weight Monitoring Tab -->
+                        <page string="Weight Monitoring" name="weight">
+                            <group>
+                                <group string="Measured Weight">
+                                    <field name="actual_weight_kg" required="1"/>
+                                    <field name="estimated_weight_kg" placeholder="Expected weight"/>
+                                    <field name="max_capacity" readonly="1" force_save="1"/>
+                                </group>
+                                <group string="Weight Analysis">
+                                    <field name="weight_variance_kg" readonly="1" force_save="1"/>
+                                    <field name="weight_variance_percent" widget="percentage" readonly="1" force_save="1"/>
+                                    <field name="is_overweight" widget="boolean" readonly="1" force_save="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <div class="alert alert-danger" role="alert" invisible="is_overweight == False">
+                                    <strong>Warning!</strong> Vehicle is overweight. Excess weight may result in additional fines.
+                                </div>
+                            </group>
+                        </page>
+                        
+                        <!-- Violation Details Tab -->
+                        <page string="Violations &amp; Fines" name="violations">
+                            <group>
+                                <group string="Violation Information">
+                                    <field name="violation_detected" widget="boolean" readonly="1" force_save="1"/>
+                                    <field name="violation_type" invisible="violation_detected == False"/>
+                                    <field name="violation_details" placeholder="Describe the violation in detail..." 
+                                           invisible="violation_detected == False"/>
+                                </group>
+                                <group string="Fine Details">
+                                    <field name="fine_amount_aed" widget="monetary" readonly="1" force_save="1"/>
+                                    <field name="fine_status" readonly="1" force_save="1" 
+                                           invisible="violation_detected == False"/>
+                                    <field name="fine_invoice_id" readonly="1" 
+                                           invisible="fine_invoice_id == False"/>
+                                </group>
+                            </group>
+                            <group invisible="violation_detected == False">
+                                <div class="alert alert-info" role="alert">
+                                    <strong>Fine Calculation:</strong>
+                                    <ul>
+                                        <li>Overweight: 500 AED + 100 AED per excess ton</li>
+                                        <li>Speeding: 1000 AED</li>
+                                        <li>Documentation: 1500 AED</li>
+                                        <li>Safety Equipment: 2000 AED</li>
+                                        <li>Route Violation: 2500 AED</li>
+                                        <li>Dangerous Goods: 3000 AED</li>
+                                        <li>Other: 1000 AED</li>
+                                    </ul>
+                                </div>
+                            </group>
+                        </page>
+                        
+                        <!-- Vehicle & Driver Checks Tab -->
+                        <page string="Vehicle &amp; Driver Checks" name="checks">
+                            <group>
+                                <group string="Vehicle Condition">
+                                    <field name="truck_condition" required="1"/>
+                                    <field name="tire_condition"/>
+                                    <field name="brake_condition"/>
+                                    <field name="lights_functional" widget="boolean"/>
+                                </group>
+                                <group string="Documentation &amp; Compliance">
+                                    <field name="paperwork_complete" widget="boolean" required="1"/>
+                                    <field name="driver_license_valid" widget="boolean" required="1"/>
+                                    <field name="inspection_result" readonly="1" force_save="1"
+                                           widget="badge"
+                                           decoration-success="inspection_result=='pass'"
+                                           decoration-warning="inspection_result=='warning'"
+                                           decoration-danger="inspection_result=='fail'"/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <!-- Violation Records Tab (NEW) -->
+                        <page string="Violation Records" name="violation_records">
+                            <group>
+                                <button name="action_add_violation" string="Add Violation" type="object" 
+                                        class="oe_highlight" icon="fa-plus"/>
+                            </group>
+                            <field name="violations_ids" nolabel="1" readonly="1">
+                                <list decoration-danger="severity == 'critical'" 
+                                      decoration-warning="severity in ['severe', 'major']"
+                                      create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="violation_date"/>
+                                    <field name="category_id"/>
+                                    <field name="violation_section"/>
+                                    <field name="severity" widget="badge"/>
+                                    <field name="violation_points"/>
+                                    <field name="fine_amount" widget="monetary"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        
+                        <!-- Evidence & Notes Tab -->
+                        <page string="Evidence &amp; Notes" name="evidence">
+                            <group>
+                                <group string="Photo Evidence">
+                                    <field name="photos" filename="photos_filename" widget="image" 
+                                           options="{'preview_image': 'photos', 'size': [0, 400]}"/>
+                                    <field name="photos_filename" invisible="1"/>
+                                </group>
+                                <group string="Inspector Signature">
+                                    <field name="signature" widget="image" 
+                                           options="{'preview_image': 'signature', 'size': [0, 200]}"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="notes" nolabel="1" placeholder="Enter inspection notes, observations, corrective actions, and any other relevant information..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_truck_inspection" model="ir.actions.act_window">
+        <field name="name">Truck Inspections</field>
+        <field name="res_model">truckguard.truck.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first truck inspection!
+            </p>
+            <p>
+                Track checkpoint inspections, weight monitoring, violations, and fines.
+            </p>
+            <p>
+                <b>Key Features:</b>
+            </p>
+            <ul>
+                <li>Record checkpoint locations with GPS coordinates</li>
+                <li>Monitor vehicle weight and detect overloading</li>
+                <li>Automatically calculate fines based on violation types</li>
+                <li>Generate invoices for fines</li>
+                <li>Create follow-up tasks for corrective actions</li>
+                <li>Track vehicle and driver compliance</li>
+            </ul>
+        </field>
+    </record>
+
+</odoo>

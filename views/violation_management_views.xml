@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ========================================= -->
+        <!-- VIOLATION CATEGORY VIEWS (Admin Config) -->
+        <!-- ========================================= -->
+
+        <!-- Violation Category List View (Odoo 19 uses <list> instead of <tree>) -->
+        <record id="view_violation_category_tree" model="ir.ui.view">
+            <field name="name">truckguard.violation.category.tree</field>
+            <field name="model">truckguard.violation.category</field>
+            <field name="arch" type="xml">
+                <list string="Violation Categories">
+                    <field name="sequence" widget="handle"/>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="severity" widget="badge" decoration-info="severity == 'minor'" 
+                           decoration-warning="severity == 'moderate'" decoration-danger="severity in ['major', 'severe', 'critical']"/>
+                    <field name="fine_amount" widget="monetary"/>
+                    <field name="active" widget="boolean_toggle"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Violation Category Form View -->
+        <record id="view_violation_category_form" model="ir.ui.view">
+            <field name="name">truckguard.violation.category.form</field>
+            <field name="model">truckguard.violation.category</field>
+            <field name="arch" type="xml">
+                <form string="Violation Category">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button" options="{'terminology': 'archive'}"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="severity"/>
+                            </group>
+                            <group>
+                                <field name="sequence"/>
+                                <field name="fine_amount" widget="monetary"/>
+                                <field name="color" widget="color_picker"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="Enter detailed description of this violation type..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Violation Category Action -->
+        <record id="action_violation_category" model="ir.actions.act_window">
+            <field name="name">Violation Categories</field>
+            <field name="res_model">truckguard.violation.category</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first violation category
+                </p>
+                <p>
+                    Define violation types with severity levels and default fine amounts.
+                </p>
+            </field>
+        </record>
+
+        <!-- ========================================= -->
+        <!-- VIOLATION RECORD VIEWS (Inspector Workflow) -->
+        <!-- ========================================= -->
+
+        <!-- Violation Record List View (Odoo 19 uses <list> instead of <tree>) -->
+        <record id="view_violation_record_tree" model="ir.ui.view">
+            <field name="name">truckguard.violation.record.tree</field>
+            <field name="model">truckguard.violation.record</field>
+            <field name="arch" type="xml">
+                <list string="Violation Records" decoration-info="state == 'draft'" 
+                      decoration-warning="state == 'confirmed'" decoration-success="state == 'resolved'"
+                      decoration-danger="severity == 'critical'">
+                    <field name="name"/>
+                    <field name="violation_date"/>
+                    <field name="category_id"/>
+                    <field name="violation_section"/>
+                    <field name="severity" widget="badge" decoration-info="severity == 'minor'" 
+                           decoration-warning="severity == 'moderate'" decoration-danger="severity in ['major', 'severe', 'critical']"/>
+                    <field name="driver_id"/>
+                    <field name="vehicle_id"/>
+                    <field name="inspector_id"/>
+                    <field name="violation_points" sum="Total Points"/>
+                    <field name="fine_amount" sum="Total Fines" widget="monetary"/>
+                    <field name="state" widget="badge" 
+                           decoration-info="state == 'draft'" 
+                           decoration-warning="state == 'confirmed'" 
+                           decoration-success="state in ['posted', 'resolved']"
+                           decoration-muted="state == 'cancelled'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Violation Record Form View -->
+        <record id="view_violation_record_form" model="ir.ui.view">
+            <field name="name">truckguard.violation.record.form</field>
+            <field name="model">truckguard.violation.record</field>
+            <field name="arch" type="xml">
+                <form string="Violation Record">
+                    <header>
+                        <button name="action_confirm" string="Confirm Violation" type="object" 
+                                class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="action_post_to_accounting" string="Post to Accounting" type="object" 
+                                class="oe_highlight" invisible="state != 'confirmed'"/>
+                        <button name="action_resolve" string="Mark Resolved" type="object" 
+                                class="btn-success" invisible="state != 'posted'"/>
+                        <button name="action_cancel" string="Cancel" type="object" 
+                                invisible="state not in ['draft', 'confirmed']" 
+                                confirm="Are you sure you want to cancel this violation?"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,posted,resolved"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_fine" type="object" class="oe_stat_button" icon="fa-money" 
+                                    invisible="not fine_id">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Fine</span>
+                                </div>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Resolved" bg_color="text-bg-success" invisible="state != 'resolved'"/>
+                        <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                        
+                        <group>
+                            <group>
+                                <field name="name" readonly="1"/>
+                                <field name="violation_date"/>
+                                <field name="category_id" options="{'no_create': True}"/>
+                                <field name="violation_section"/>
+                                <field name="severity" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="inspection_id" options="{'no_create': True}"/>
+                                <field name="permit_id" options="{'no_create': True}"/>
+                                <field name="trip_id" options="{'no_create': True}"/>
+                                <field name="vehicle_id" options="{'no_create': True}"/>
+                                <field name="driver_id" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                        
+                        <group string="Inspector Details">
+                            <field name="inspector_id" options="{'no_create': True}" 
+                                   domain="[('is_inspector', '=', True)]"/>
+                        </group>
+                        
+                        <group string="Financial Impact">
+                            <group>
+                                <field name="violation_points" readonly="1"/>
+                                <field name="fine_amount" widget="monetary"/>
+                            </group>
+                            <group>
+                                <field name="fine_id" readonly="1" invisible="not fine_id"/>
+                                <field name="resolved_date" readonly="1" invisible="not resolved_date"/>
+                            </group>
+                        </group>
+                        
+                        <notebook>
+                            <page string="Inspector Comments" name="comments">
+                                <field name="inspector_comments" placeholder="Enter detailed comments about this violation..."/>
+                            </page>
+                            <page string="Evidence/Photos" name="photos">
+                                <field name="photos" widget="many2many_binary" options="{'accepted_file_extensions': 'image/*'}"/>
+                            </page>
+                            <page string="Additional Notes" name="notes">
+                                <field name="notes" placeholder="Any additional notes or follow-up actions..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Violation Record Kanban View -->
+        <record id="view_violation_record_kanban" model="ir.ui.view">
+            <field name="name">truckguard.violation.record.kanban</field>
+            <field name="model">truckguard.violation.record</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="severity" class="o_kanban_small_column">
+                    <field name="name"/>
+                    <field name="category_id"/>
+                    <field name="violation_section"/>
+                    <field name="severity"/>
+                    <field name="driver_id"/>
+                    <field name="vehicle_id"/>
+                    <field name="inspector_id"/>
+                    <field name="fine_amount"/>
+                    <field name="violation_points"/>
+                    <field name="state"/>
+                    <field name="color"/>
+                    <templates>
+                        <t t-name="card">
+                            <div t-attf-class="oe_kanban_color_#{kanban_getcolor(record.color.raw_value)} oe_kanban_global_click">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title"><field name="name"/></strong><br/>
+                                        <span class="text-muted"><field name="category_id"/></span>
+                                    </div>
+                                    <span class="float-end badge" t-att-class="{'badge-danger': record.severity.raw_value == 'critical',
+                                        'badge-warning': record.severity.raw_value in ['severe', 'major'],
+                                        'badge-info': record.severity.raw_value == 'moderate',
+                                        'badge-secondary': record.severity.raw_value == 'minor'}">
+                                        <field name="severity"/>
+                                    </span>
+                                </div>
+                                <div class="o_kanban_record_body">
+                                    <div><i class="fa fa-truck" title="Vehicle"/> <field name="vehicle_id"/></div>
+                                    <div><i class="fa fa-user" title="Driver"/> <field name="driver_id"/></div>
+                                    <div><i class="fa fa-user-md" title="Inspector"/> <field name="inspector_id"/></div>
+                                </div>
+                                <div class="o_kanban_record_bottom">
+                                    <div class="oe_kanban_bottom_left">
+                                        <span class="badge badge-pill badge-warning">
+                                            <i class="fa fa-exclamation-circle" title="Points"/> <field name="violation_points"/> pts
+                                        </span>
+                                        <span class="badge badge-pill badge-danger">
+                                            <i class="fa fa-money" title="Fine"/> $<field name="fine_amount"/>
+                                        </span>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="state" widget="label" 
+                                               options="{'classes': {'draft': 'secondary', 'confirmed': 'warning', 'posted': 'info', 'resolved': 'success', 'cancelled': 'danger'}}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!--  Violation Record Search View - DISABLED FOR NOW
+        <record id="view_violation_record_search" model="ir.ui.view">
+            <field name="name">truckguard.violation.record.search</field>
+            <field name="model">truckguard.violation.record</field>
+            <field name="arch" type="xml">
+                <search string="Search Violations">
+                    <field name="name"/>
+                    <field name="category_id"/>
+                    <field name="driver_id"/>
+                    <field name="vehicle_id"/>
+                    <field name="inspector_id"/>
+                    <field name="permit_id"/>
+                    
+                    <filter string="My Violations" name="my_violations" 
+                            domain="[('inspector_id.user_id', '=', uid)]"/>
+                    <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Confirmed" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                    <filter string="Posted" name="posted" domain="[('state', '=', 'posted')]"/>
+                    <filter string="Resolved" name="resolved" domain="[('state', '=', 'resolved')]"/>
+                    
+                    <separator/>
+                    <filter string="Critical" name="critical" domain="[('severity', '=', 'critical')]"/>
+                    <filter string="Severe" name="severe" domain="[('severity', '=', 'severe')]"/>
+                    <filter string="Major" name="major" domain="[('severity', '=', 'major')]"/>
+                    
+                    <separator/>
+                    <filter string="Violation Date" name="filter_date" date="violation_date"/>
+                    
+                    <group expand="0" string="Group By">
+                        <filter string="Severity" name="group_severity" context="{'group_by': 'severity'}"/>
+                        <filter string="Section" name="group_section" context="{'group_by': 'violation_section'}"/>
+                        <filter string="Inspector" name="group_inspector" context="{'group_by': 'inspector_id'}"/>
+                        <filter string="Driver" name="group_driver" context="{'group_by': 'driver_id'}"/>
+                        <filter string="Vehicle" name="group_vehicle" context="{'group_by': 'vehicle_id'}"/>
+                        <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                        <filter string="Date" name="group_date" context="{'group_by': 'violation_date'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+        -->
+
+        <!-- Violation Record Action -->
+        <record id="action_violation_record" model="ir.actions.act_window">
+            <field name="name">Violation Records</field>
+            <field name="res_model">truckguard.violation.record</field>
+            <field name="view_mode">kanban,list,form</field>
+            <field name="context">{'search_default_my_violations': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No violations recorded yet
+                </p>
+                <p>
+                    Click "Create" to record a new violation during checkpoint inspection.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

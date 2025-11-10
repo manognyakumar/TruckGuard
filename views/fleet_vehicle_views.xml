@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Simple List View Enhancement -->
+    <record id="fleet_vehicle_view_tree_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.tree.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='driver_id']" position="after">
+                <field name="manufacturer" optional="show"/>
+                <field name="capacity_kg" optional="show"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="compliance_score" optional="hide" widget="percentage"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Simple Form View Enhancement -->
+    <record id="fleet_vehicle_view_form_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Fix base fleet view label issue for Odoo 19 compatibility -->
+            <xpath expr="//label[@for='tag_ids']" position="attributes">
+                <attribute name="class">o_form_label me-3</attribute>
+            </xpath>
+            
+            <!-- Add custom fields after model -->
+            <xpath expr="//field[@name='model_id']" position="after">
+                <field name="manufacturer"/>
+                <field name="capacity_kg"/>
+                <field name="warehouse_id"/>
+            </xpath>
+            
+            <!-- Add a simple compliance tab -->
+            <xpath expr="//notebook" position="inside">
+                <page string="TruckGuard Info" name="truckguard_info">
+                    <group>
+                        <group string="Capacity &amp; Location">
+                            <field name="capacity_kg"/>
+                            <field name="warehouse_id"/>
+                            <field name="manufacturer"/>
+                        </group>
+                        <group string="Compliance">
+                            <field name="compliance_score" widget="percentage"/>
+                            <field name="co2_per_km" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Inspections"/>
+                    <field name="inspection_ids" nolabel="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Simple Search View Enhancement -->
+    <record id="fleet_vehicle_view_search_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.search.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/group" position="inside">
+                <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                <filter string="Manufacturer" name="group_manufacturer" context="{'group_by': 'manufacturer'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

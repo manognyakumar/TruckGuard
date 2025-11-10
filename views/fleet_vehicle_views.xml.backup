@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Kanban View for Fleet Vehicles -->
+    <record id="fleet_vehicle_view_kanban_truckguard" model="ir.ui.view">
+        <field name="name">fleet.vehicle.kanban.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="id"/>
+                <field name="license_plate"/>
+                <field name="model_id"/>
+                <field name="manufacturer"/>
+                <field name="fuel_type"/>
+                <field name="capacity_kg"/>
+                <field name="compliance_score"/>
+                <field name="maintenance_status"/>
+                <field name="warehouse_id"/>
+                <field name="odometer"/>
+                <field name="co2_per_km"/>
+                <field name="active"/>
+                <field name="driver_id"/>
+                <field name="state_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click #{!record.active.raw_value ? 'o_kanban_record_inactive' : ''}">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="license_plate"/>
+                                    </strong>
+                                    <div class="o_kanban_record_subtitle">
+                                        <field name="model_id"/>
+                                    </div>
+                                    <div class="text-muted">
+                                        <field name="manufacturer"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <span class="badge badge-pill badge-info" t-if="record.fuel_type.raw_value">
+                                            <i class="fa fa-tint" title="Fuel Type"/> <field name="fuel_type"/>
+                                        </span>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <span class="badge badge-pill badge-secondary" t-if="record.capacity_kg.raw_value">
+                                            <field name="capacity_kg"/> kg
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <span class="badge badge-success" t-if="record.compliance_score.raw_value &gt;= 80">
+                                            <i class="fa fa-check-circle" title="Compliant"/> <field name="compliance_score" widget="percentage"/> Compliant
+                                        </span>
+                                        <span class="badge badge-warning" t-elif="record.compliance_score.raw_value &gt;= 60">
+                                            <i class="fa fa-exclamation-triangle" title="Warning"/> <field name="compliance_score" widget="percentage"/> Compliant
+                                        </span>
+                                        <span class="badge badge-danger" t-else="">
+                                            <i class="fa fa-times-circle" title="Non-Compliant"/> <field name="compliance_score" widget="percentage"/> Compliant
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <i class="fa fa-map-marker" title="Location"/> <field name="warehouse_id"/>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <i class="fa fa-tachometer" title="Odometer"/> <field name="odometer"/> km
+                                    </div>
+                                </div>
+                                <div class="row mt-2" t-if="record.co2_per_km.raw_value">
+                                    <div class="col-12">
+                                        <span class="badge badge-pill badge-light">
+                                            <i class="fa fa-leaf" title="CO2 Emissions"/> CO₂: <field name="co2_per_km"/> g/km
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <span class="badge" t-att-class="{'badge-success': record.maintenance_status.raw_value == 'ok', 'badge-warning': record.maintenance_status.raw_value == 'due', 'badge-danger': record.maintenance_status.raw_value == 'overdue'}">
+                                        <field name="maintenance_status"/>
+                                    </span>
+                                </div>
+                                <div class="oe_kanban_bottom_right">
+                                    <field name="driver_id" widget="many2one_avatar_user"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Inherit Fleet Vehicle List View -->
+    <record id="fleet_vehicle_view_list_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.list.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <!-- Add custom fields to list view -->
+            <xpath expr="//field[@name='license_plate']" position="after">
+                <field name="model_id" optional="show"/>
+                <field name="manufacturer" optional="show"/>
+                <field name="fuel_type" optional="show"/>
+                <field name="capacity_kg" optional="show"/>
+                <field name="driver_id" optional="show"/>
+                <field name="last_maintenance_date" optional="hide"/>
+                <field name="maintenance_status" optional="show" widget="badge"
+                       decoration-success="maintenance_status=='ok'"
+                       decoration-warning="maintenance_status=='due'"
+                       decoration-danger="maintenance_status=='overdue'"/>
+                <field name="compliance_score" optional="show" widget="percentage"/>
+                <field name="co2_per_km" optional="hide"/>
+                <field name="warehouse_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Fleet Vehicle Search View -->
+    <record id="fleet_vehicle_view_search_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.search.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search"/>
+        <field name="arch" type="xml">
+            <!-- Add custom filters -->
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter string="Needs Maintenance" name="needs_maintenance" 
+                        domain="['|', ('maintenance_status', '=', 'due'), ('maintenance_status', '=', 'overdue')]"/>
+                <filter string="Low Compliance" name="low_compliance" 
+                        domain="[('compliance_score', '&lt;', 0.7)]"/>
+                <separator/>
+            </xpath>
+            
+            <!-- Update archived filter -->
+            <xpath expr="//filter[@name='inactive']" position="replace">
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </xpath>
+            
+            <!-- Add group by options after existing group filters -->
+            <xpath expr="//search/group" position="inside">
+                <filter string="Fuel Type" name="group_fuel" context="{'group_by': 'fuel_type'}"/>
+                <filter string="Warehouse" name="group_warehouse" context="{'group_by': 'warehouse_id'}"/>
+                <filter string="Manufacturer" name="group_manufacturer" context="{'group_by': 'manufacturer'}"/>
+                <filter string="Maintenance Status" name="group_maintenance" context="{'group_by': 'maintenance_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Fleet Vehicle Form View - Comprehensive Tabs -->
+    <record id="fleet_vehicle_view_form_inherit" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.inherit.truckguard</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Fix base fleet view label issue for Odoo 19 compatibility -->
+            <xpath expr="//label[@for='tag_ids']" position="attributes">
+                <attribute name="class">o_form_label me-3</attribute>
+            </xpath>
+            
+            <!-- Add Archive button and stats to button box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                    <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                </button>
+                <button type="object" name="act_show_log_cost" class="oe_stat_button" icon="fa-wrench" 
+                        context="{'xml_id': 'fleet_vehicle_costs_action'}"
+                        invisible="vehicle_type != 'car'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_text">Maintenance</span>
+                        <span class="o_stat_value">
+                            <field name="maintenance_status" widget="badge"
+                                   decoration-success="maintenance_status=='ok'"
+                                   decoration-warning="maintenance_status=='due'"
+                                   decoration-danger="maintenance_status=='overdue'"/>
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+            
+            <!-- Add Manufacturer after Model in General Info -->
+            <xpath expr="//field[@name='model_id']" position="after">
+                <field name="manufacturer" placeholder="e.g., Volvo, Mercedes, MAN"/>
+            </xpath>
+            
+            <!-- Replace/Reorganize notebook tabs -->
+            <xpath expr="//notebook" position="inside">
+                
+                <!-- Tab A: General Information (Capacity & Technical) -->
+                <page string="Technical Specifications" name="technical_specs" priority="10">
+                    <group>
+                        <group string="Capacity &amp; Performance">
+                            <field name="capacity_kg"/>
+                            <field name="fuel_consumption_per_100km"/>
+                            <field name="co2_per_km" readonly="1" force_save="1"/>
+                        </group>
+                        <group string="Fleet Category">
+                            <field name="fuel_type"/>
+                            <field name="vehicle_type"/>
+                        </group>
+                    </group>
+                </page>
+                
+                <!-- Tab B: Assignment & Location -->
+                <page string="Assignment &amp; Location" name="assignment_location" priority="20">
+                    <group>
+                        <group string="Current Assignment">
+                            <field name="driver_id" context="{'show_address': True}"/>
+                            <field name="manager_id"/>
+                        </group>
+                        <group string="Location &amp; Department">
+                            <field name="warehouse_id"/>
+                            <field name="state_id"/>
+                            <field name="location"/>
+                        </group>
+                    </group>
+                </page>
+                
+                <!-- Tab C: Compliance & CSR -->
+                <page string="Compliance &amp; Environmental" name="compliance_csr" priority="30">
+                    <group>
+                        <group string="Compliance Score">
+                            <field name="compliance_score" widget="percentage"/>
+                        </group>
+                        <group string="Environmental Impact">
+                            <field name="co2_per_km" readonly="1" force_save="1"/>
+                            <field name="fuel_consumption_per_100km"/>
+                            <field name="fuel_type"/>
+                            <label string="Eco Score" class="o_form_label"/>
+                            <div>
+                                <span class="badge badge-success" t-if="co2_per_km &lt; 200">
+                                    <i class="fa fa-leaf" title="Low Emissions"/> Excellent
+                                </span>
+                                <span class="badge badge-warning" t-elif="co2_per_km &lt; 300">
+                                    <i class="fa fa-exclamation-triangle" title="Moderate Emissions"/> Moderate
+                                </span>
+                                <span class="badge badge-danger" t-else="">
+                                    <i class="fa fa-times-circle" title="High Emissions"/> High Emissions
+                                </span>
+                            </div>
+                        </group>
+                    </group>
+                    <separator string="Inspection History"/>
+                    <field name="inspection_ids" nolabel="1">
+                        <tree decoration-success="inspection_result=='pass'" 
+                              decoration-warning="inspection_result=='warning'" 
+                              decoration-danger="inspection_result=='fail'">
+                            <field name="name"/>
+                            <field name="inspection_datetime"/>
+                            <field name="inspection_result"/>
+                            <field name="violation_detected"/>
+                            <field name="fine_amount_aed"/>
+                        </tree>
+                    </field>
+                </page>
+                
+                <!-- Tab D: Maintenance & Quality -->
+                <page string="Maintenance &amp; Quality" name="maintenance_quality" priority="40">
+                    <group>
+                        <group string="Maintenance Status">
+                            <field name="last_maintenance_date"/>
+                            <field name="maintenance_status" widget="badge"
+                                   decoration-success="maintenance_status=='ok'"
+                                   decoration-warning="maintenance_status=='due'"
+                                   decoration-danger="maintenance_status=='overdue'"/>
+                            <label for="plan_to_change_car" string="Replacement Plan"/>
+                            <div>
+                                <field name="plan_to_change_car"/>
+                                <field name="plan_to_change_bike" invisible="vehicle_type != 'bike'"/>
+                            </div>
+                        </group>
+                        <group string="Quality Metrics">
+                            <label string="Inspection Count" class="o_form_label"/>
+                            <div>
+                                <span class="badge badge-primary">
+                                    <i class="fa fa-clipboard-check" title="Total Inspections"/> 
+                                    <field name="inspection_count" nolabel="1" readonly="1"/>
+                                </span>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <div class="alert alert-warning" role="alert" invisible="maintenance_status != 'overdue'">
+                            <strong><i class="fa fa-exclamation-triangle" title="Alert"/> Maintenance Overdue!</strong>
+                            <p>This vehicle requires immediate maintenance attention.</p>
+                        </div>
+                        <div class="alert alert-info" role="alert" invisible="maintenance_status != 'due'">
+                            <strong><i class="fa fa-info-circle" title="Information"/> Maintenance Due Soon</strong>
+                            <p>Schedule maintenance within the next 30 days.</p>
+                        </div>
+                    </group>
+                </page>
+                
+                <!-- Tab E: Usage & Statistics -->
+                <page string="Usage Statistics" name="usage_stats" priority="50">
+                    <group>
+                        <group string="Distance &amp; Odometer">
+                            <field name="odometer"/>
+                            <field name="odometer_unit"/>
+                        </group>
+                        <group string="Inspection Count">
+                            <field name="inspection_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Complete Inspection History"/>
+                    <field name="inspection_ids" nolabel="1">
+                        <tree decoration-success="inspection_result=='pass'" 
+                              decoration-warning="inspection_result=='warning'" 
+                              decoration-danger="inspection_result=='fail'">
+                            <field name="name"/>
+                            <field name="inspection_datetime"/>
+                            <field name="checkpoint_location"/>
+                            <field name="actual_weight_kg"/>
+                            <field name="violation_detected"/>
+                            <field name="inspection_result"/>
+                            <field name="fine_amount_aed"/>
+                            <field name="state"/>
+                        </tree>
+                    </field>
+                </page>
+                
+                <!-- Tab F: Notes & Attachments -->
+                <page string="Notes &amp; Documents" name="notes_attachments" priority="60">
+                    <group>
+                        <field name="notes" placeholder="Enter additional remarks, special instructions, or any relevant information about this vehicle..." nolabel="1"/>
+                    </group>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" groups="base.group_user"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </page>
+                
+            </xpath>
+            
+        </field>
+    </record>
+    
+    <!-- Action to open Fleet Vehicles with Kanban view -->
+    <record id="action_fleet_vehicle_kanban" model="ir.actions.act_window">
+        <field name="name">Fleet Vehicles</field>
+        <field name="res_model">fleet.vehicle</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_groupby': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new vehicle to your fleet!
+            </p>
+            <p>
+                Manage your entire fleet with compliance tracking, maintenance scheduling, and inspection history.
+            </p>
+        </field>
+    </record>
+
+</odoo>

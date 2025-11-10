@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ============================== -->
+    <!-- ROUTES VIEWS                   -->
+    <!-- ============================== -->
+    
+    <!-- Route List View -->
+    <record id="view_truckguard_route_list" model="ir.ui.view">
+        <field name="name">truckguard.route.list</field>
+        <field name="model">truckguard.route</field>
+        <field name="arch" type="xml">
+            <list string="Routes">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="origin"/>
+                <field name="destination"/>
+                <field name="distance_km"/>
+                <field name="estimated_duration_hours" widget="float_time"/>
+                <field name="co2_emissions_kg"/>
+                <field name="route_type"/>
+                <field name="hazmat_approved" widget="boolean_toggle"/>
+                <field name="cargo_count"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Route Kanban View -->
+    <record id="view_truckguard_route_kanban" model="ir.ui.view">
+        <field name="name">truckguard.route.kanban</field>
+        <field name="model">truckguard.route</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="origin"/>
+                <field name="destination"/>
+                <field name="distance_km"/>
+                <field name="co2_emissions_kg"/>
+                <field name="estimated_duration_hours"/>
+                <field name="route_type"/>
+                <field name="hazmat_approved"/>
+                <field name="cargo_count"/>
+                <field name="active"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                    <span t-if="record.hazmat_approved.raw_value" class="badge badge-warning ms-2">
+                                        <i class="fa fa-warning" title="Hazmat Warning" role="img" aria-label="Hazmat Warning"/> Hazmat
+                                    </span>
+                                </div>
+                                <div class="o_kanban_record_subtitle text-muted">
+                                    <i class="fa fa-calendar" title="Date" role="img" aria-label="Date"/> <field name="date"/> | 
+                                    <i class="fa fa-map-marker" title="Route" role="img" aria-label="Route"/> <field name="origin"/> → <field name="destination"/>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <i class="fa fa-road text-primary" title="Distance" role="img" aria-label="Distance"/> <field name="distance_km"/> km
+                                    </div>
+                                    <div class="col-6">
+                                        <i class="fa fa-leaf text-success" title="CO2 Emissions" role="img" aria-label="CO2 Emissions"/> <field name="co2_emissions_kg"/> kg CO₂
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <i class="fa fa-clock-o text-info" title="Duration" role="img" aria-label="Duration"/> <field name="estimated_duration_hours" widget="float_time"/> hrs
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-12 text-muted">
+                                        <small><i class="fa fa-tag" title="Route Type" role="img" aria-label="Route Type"/> <field name="route_type"/></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <!-- Route Form View -->
+    <record id="view_truckguard_route_form" model="ir.ui.view">
+        <field name="name">truckguard.route.form</field>
+        <field name="model">truckguard.route</field>
+        <field name="arch" type="xml">
+            <form string="Route">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_cargo" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-cubes"
+                                invisible="cargo_count == 0"
+                                context="{'list_view_ref': 'truckguard.view_truckguard_cargo_list'}">
+                            <field name="cargo_count" widget="statinfo" string="Cargo Items"/>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    
+                    <group>
+                        <group string="Route Information">
+                            <field name="name" placeholder="e.g., Cairo to Alexandria"/>
+                            <field name="date"/>
+                            <field name="vehicle_id"/>
+                            <field name="route_type"/>
+                            <field name="hazmat_approved"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Calculations">
+                            <field name="distance_km" readonly="1"/>
+                            <field name="average_speed_kmh"/>
+                            <field name="estimated_duration_hours" widget="float_time" readonly="1"/>
+                            <field name="co2_emissions_kg" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Origin Point">
+                            <field name="origin" placeholder="Starting location"/>
+                            <label for="origin_lat" string="Coordinates"/>
+                            <div class="o_row">
+                                <field name="origin_lat" placeholder="Latitude"/>
+                                <field name="origin_lon" placeholder="Longitude"/>
+                            </div>
+                        </group>
+                        <group string="Destination Point">
+                            <field name="destination" placeholder="Ending location"/>
+                            <label for="destination_lat" string="Coordinates"/>
+                            <div class="o_row">
+                                <field name="destination_lat" placeholder="Latitude"/>
+                                <field name="destination_lon" placeholder="Longitude"/>
+                            </div>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <group string="Route Characteristics">
+                            <field name="average_traffic"/>
+                            <field name="toll_cost_aed"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Cargo Items" name="cargo_items">
+                            <field name="cargo_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="cargo_type"/>
+                                    <field name="weight"/>
+                                    <field name="quantity"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Additional notes about this route..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Route Action -->
+    <record id="action_truckguard_route" model="ir.actions.act_window">
+        <field name="name">Routes</field>
+        <field name="res_model">truckguard.route</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first route
+            </p>
+            <p>
+                Track routes with distance and CO₂ emissions data.
+            </p>
+        </field>
+    </record>
+    
+    
+    <!-- ============================== -->
+    <!-- CARGO ITEMS VIEWS              -->
+    <!-- ============================== -->
+    
+    <!-- Cargo List View -->
+    <record id="view_truckguard_cargo_list" model="ir.ui.view">
+        <field name="name">truckguard.cargo.list</field>
+        <field name="model">truckguard.cargo</field>
+        <field name="arch" type="xml">
+            <list string="Cargo Items">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="truck_name"/>
+                <field name="route_name"/>
+                <field name="cargo_type"/>
+                <field name="weight"/>
+                <field name="volume"/>
+                <field name="quantity"/>
+                <field name="state" 
+                       decoration-info="state == 'draft'" 
+                       decoration-primary="state == 'confirmed'"
+                       decoration-warning="state == 'in_transit'"
+                       decoration-success="state == 'delivered'"
+                       decoration-muted="state == 'cancelled'"
+                       widget="badge"/>
+                <field name="active" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Cargo Form View -->
+    <record id="view_truckguard_cargo_form" model="ir.ui.view">
+        <field name="name">truckguard.cargo.form</field>
+        <field name="model">truckguard.cargo</field>
+        <field name="arch" type="xml">
+            <form string="Cargo Item">
+                <header>
+                    <field name="state" widget="statusbar" 
+                           options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    
+                    <group>
+                        <group>
+                            <field name="name" placeholder="Cargo description"/>
+                            <field name="vehicle_id"/>
+                            <field name="route_id"/>
+                            <field name="cargo_type"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="quantity"/>
+                            <field name="unit"/>
+                            <field name="weight"/>
+                            <field name="volume"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Locations" name="locations">
+                            <group>
+                                <field name="pickup_location" placeholder="Pickup address"/>
+                                <field name="delivery_location" placeholder="Delivery address"/>
+                            </group>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <group>
+                                <field name="special_instructions" placeholder="Special handling instructions..."/>
+                                <field name="notes" placeholder="Additional notes..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Cargo Action -->
+    <record id="action_truckguard_cargo" model="ir.actions.act_window">
+        <field name="name">Cargo Items</field>
+        <field name="res_model">truckguard.cargo</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first cargo item
+            </p>
+            <p>
+                Track cargo items for each permit and route.
+            </p>
+        </field>
+    </record>
+
+</odoo>

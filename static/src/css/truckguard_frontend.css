@@ -1,0 +1,20 @@
+/* TruckGuard Frontend Styles */
+
+.truckguard_frontend_container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.truckguard_hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.truckguard_hero h1 {
+    font-size: 3em;
+    margin-bottom: 20px;
+}
